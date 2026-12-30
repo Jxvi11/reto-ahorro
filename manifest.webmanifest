@@ -1,0 +1,14 @@
+{
+  "name": "Reto de ahorro 2027",
+  "short_name": "Ahorro",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f6f8e",
+  "theme_color": "#8fc6dd",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
