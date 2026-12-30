@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es" data-luz="dia">
+<head>
+<meta charset="utf-8">
+<title>Reto de ahorro 2027</title>
+<meta name="claude:search" content="Web para seguir un reto de ahorro de 52 semanas. Cada persona elige su cantidad inicial y la web calcula el total. Se registra el día y el importe de cada ingreso y se ve el dinero acumulado. Un pueblo blanco junto al mar enciende una casa por cada ingreso. Rastreador, hucha, tracker de ahorro.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#a9d3e2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="escena" aria-hidden="true">
+  <div class="mar"></div>
+  <svg id="pueblo" viewBox="0 0 400 330" preserveAspectRatio="xMidYMax meet"></svg>
+</div>
+
+<main id="app" hidden>
+  <header>
+    <span id="estado" class="pastilla"></span>
+    <button id="abrirAjustes" class="redondo" aria-label="Perfil y ajustes">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></svg>
+    </button>
+  </header>
+
+  <section class="total">
+    <h1 id="saludo">Llevas ahorrado</h1>
+    <p class="cifra"><span id="acumulado">0</span><small>€</small></p>
+    <p id="objetivo"></p>
+  </section>
+
+  <div class="paneles">
+    <section class="vidrio">
+      <div id="proximo"></div>
+      <div class="barra" role="progressbar" aria-label="Dinero ahorrado" aria-valuemin="0" aria-valuemax="100"><i id="relleno"></i></div>
+      <div class="extremos"><span>Enero 2027</span><span id="porcentaje"></span><span>Diciembre 2027</span></div>
+      <dl id="datos"></dl>
+    </section>
+
+    <section class="vidrio">
+      <h2>Acumulado</h2>
+      <p class="nota" id="ritmo"></p>
+      <svg id="grafica" role="img" aria-label="Evolución del dinero acumulado frente al plan"></svg>
+      <p class="leyenda"><span class="real">Tus ingresos</span><span class="plan">El plan</span></p>
+    </section>
+
+    <section class="vidrio">
+      <div class="fichas" role="group" aria-label="Qué ingresos ver">
+        <button data-lista="hechos" aria-pressed="true">Hechos</button>
+        <button data-lista="pendientes" aria-pressed="false">Pendientes</button>
+      </div>
+      <ul id="lista"></ul>
+      <div id="quedan" hidden></div>
+      <button id="verTodos" class="secundario" hidden></button>
+    </section>
+    <p id="avisoDemo" class="nota demo" hidden>Demo con datos de ejemplo. Lo que registres aquí no se guarda.</p>
+  </div>
+</main>
+
+<section id="entrada" class="entrada" hidden>
+  <form id="formEntrada" class="vidrio">
+    <h1>Reto de ahorro</h1>
+    <label for="correo">Correo</label>
+    <input id="correo" type="email" autocomplete="username" required>
+    <label for="clave">Contraseña</label>
+    <input id="clave" type="password" autocomplete="current-password" required>
+    <p class="error" id="errorEntrada" role="alert"></p>
+    <button class="principal">Entrar</button>
+  </form>
+</section>
+
+<section id="reto" class="entrada" hidden>
+  <div class="vidrio">
+    <h1>¿Con cuánto quieres empezar?</h1>
+    <p id="explicacion"></p>
+    <div class="paso">
+      <button id="menos" class="redondo" aria-label="Bajar un euro">−</button>
+      <p class="cifra" aria-live="polite"><span id="cantidad"></span><small>€</small></p>
+      <button id="mas" class="redondo" aria-label="Subir un euro">+</button>
+    </div>
+    <div class="fichas" role="group" aria-label="Cantidades habituales">
+      <button data-base="1">1 €</button><button data-base="2">2 €</button><button data-base="3">3 €</button><button data-base="5">5 €</button><button data-base="10">10 €</button>
+    </div>
+    <dl class="cuentas">
+      <div class="grande"><dt>Ahorrarás en 2027</dt><dd id="totalReto"></dd></div>
+      <div><dt>Media al mes</dt><dd id="mediaReto"></dd></div>
+      <div><dt>Importe más alto</dt><dd id="maximoReto"></dd></div>
+    </dl>
+    <p class="nota">Podrás cambiarla hasta que registres el primer ingreso.</p>
+    <p class="error" id="errorReto" role="alert"></p>
+    <button id="empezar" class="principal">Empezar el reto</button>
+    <button id="volverReto" class="secundario" hidden>Volver sin cambiar</button>
+  </div>
+</section>
+
+<section id="fallo" class="entrada" hidden>
+  <div class="vidrio">
+    <h1>No se han podido cargar tus ingresos</h1>
+    <p id="textoFallo"></p>
+    <button id="reintentar" class="principal">Reintentar</button>
+  </div>
+</section>
+
+<dialog id="hojaIngreso" aria-labelledby="tituloIngreso">
+  <form id="formIngreso">
+    <h2 id="tituloIngreso"></h2>
+    <p class="nota" id="subtituloIngreso"></p>
+    <label for="fecha">Día del ingreso</label>
+    <input id="fecha" type="date" required>
+    <label for="importe">Importe (solo los que te quedan)</label>
+    <select id="importe" required></select>
+    <p class="error" id="errorIngreso" role="alert"></p>
+    <button class="principal" id="guardar">Guardar ingreso</button>
+    <button type="button" class="peligro" id="borrar" hidden>Borrar ingreso</button>
+    <button type="button" class="secundario" data-cerrar>Cancelar</button>
+  </form>
+</dialog>
+
+<dialog id="hojaAjustes" aria-labelledby="tituloAjustes">
+  <h2 id="tituloAjustes">Tu perfil</h2>
+  <p class="nota" id="correoPerfil"></p>
+  <label for="nombre">Nombre</label>
+  <input id="nombre" type="text" maxlength="40" autocomplete="given-name">
+  <button class="secundario" id="abrirClave">Cambiar contraseña</button>
+  <form id="formClave" hidden>
+    <label for="claveNueva">Contraseña nueva (mínimo 8 caracteres)</label>
+    <input id="claveNueva" type="password" minlength="8" autocomplete="new-password" required>
+    <p class="error" id="errorClave" role="alert"></p>
+    <button class="principal">Guardar contraseña</button>
+  </form>
+  <h3>Cantidad inicial</h3>
+  <p id="resumenReto"></p>
+  <button class="secundario" id="cambiarReto">Cambiar cantidad</button>
+  <p class="nota" id="notaReto"></p>
+  <fieldset id="ordenes">
+    <legend>Orden propuesto</legend>
+    <label class="opcion"><input type="radio" name="orden" value="escalonado"><span><b>Uno alto y cuatro bajos</b><br><span data-ejemplo="escalonado"></span></span></label>
+    <label class="opcion"><input type="radio" name="orden" value="alterno"><span><b>Uno alto y uno bajo</b><br><span data-ejemplo="alterno"></span></span></label>
+    <p class="nota">Solo cambia el importe que se propone cada semana. Tú eliges el que quieras.</p>
+  </fieldset>
+  <label for="luz">Luz del paisaje</label>
+  <select id="luz">
+    <option value="auto">Según la hora</option><option value="alba">Amanecer</option>
+    <option value="dia">Día</option><option value="ocaso">Atardecer</option><option value="noche">Noche</option>
+  </select>
+  <p class="error" id="errorAjustes" role="alert"></p>
+  <button class="secundario" id="exportar">Descargar copia en CSV</button>
+  <button class="secundario" id="salir">Cerrar sesión</button>
+  <button class="principal" data-cerrar>Listo</button>
+</dialog>
+
+<p id="aviso" role="status"></p>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
